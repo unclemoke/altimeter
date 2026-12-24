@@ -96,6 +96,19 @@ object Painter {
     fun altDrum(c: Canvas, box: RectF, ft: Double, pal: Palette) = drum(c, box, Rollers.altitude(ft), pal, dotAfter = 2, point = false,
         lastWide = true, firstLabel = { if (ft < 0 && it == 9) "\u2212" else "$it" }) { "${it}0" }
 
+    /** The MK maker's mark, 181 x 57 units, traced from the artwork so it stays sharp and takes the night colours. */
+    private val MAKER = arrayOf(
+        floatArrayOf(10f, 12f, 41.3f, 12f, 58.15f, 49f, 75f, 12f, 106.1f, 12f, 106.1f, 69f, 89.2f, 69f, 89.5f, 27f, 86.7f, 27f, 65.4f, 69f, 50.9f, 69f,
+            29.6f, 27f, 26.6f, 27f, 27f, 69f, 10f, 69f),
+        floatArrayOf(113f, 12f, 130.2f, 12f, 130.2f, 33f, 139.7f, 33f, 162f, 12f, 188.7f, 12f, 155.7f, 40.8f, 191f, 69f, 165f, 69f, 139.7f, 48f, 130.2f, 48f,
+            130.2f, 69f, 113f, 69f))
+    private fun maker(c: Canvas, cx: Float, cy: Float, height: Float, color: Int) {
+        val k = height / 57f; val p = Path()
+        for (g in MAKER) { for (i in g.indices step 2) { val x = cx + (g[i] - 100.5f) * k; val y = cy + (g[i + 1] - 40.5f) * k
+            if (i == 0) p.moveTo(x, y) else p.lineTo(x, y) }; p.close() }
+        c.drawPath(p, fill(color))
+    }
+
     // ---------------------------------------------------------------- barometer
     fun baroDial(c: Canvas, cx: Float, cy: Float, r: Float, pal: Palette, unit: BaroUnit) {
         housing(c, cx, cy, r, pal)
@@ -121,6 +134,7 @@ object Painter {
         if (unit.perAtm != 1.0) {                                    // on the bezel, following the rim
             c.save(); c.rotate(one.toFloat(), cx, cy); text(c, "1 ATM", cx, cy - r * 0.96f, r * 0.062f, pal.mark, 0.08f); c.restore()
         }
+        maker(c, cx, cy - r * 0.475f, r * 0.072f, pal.mark)
         text(c, "BAROMETER", cx, cy - r * 0.36f, r * 0.075f, pal.dim, 0.12f)
         text(c, unit.name, cx, cy + r * 0.69f, r * 0.095f, pal.mark, 0.1f)
     }

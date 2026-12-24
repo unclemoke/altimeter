@@ -13,7 +13,7 @@ import kotlin.math.*
 class Shots : Instrumentation() {
     override fun onCreate(b: Bundle?) { super.onCreate(b); start() }
     override fun onStart() {
-        val out = StringBuilder(); val c = targetContext; val dir = File(c.cacheDir, "shots").apply { mkdirs() }
+        val out = StringBuilder(); val c = targetContext; val dir = File(c.getExternalFilesDir(null), "shots").apply { mkdirs() }
         val name = "2026-07-18_09-00-00.csv"; val log = File(Logs.dir(c), name)
         try {
             check(c.getSharedPreferences("state", 0).getString("recording", null) == null) { "recording" }; check(!log.exists())
@@ -31,9 +31,9 @@ class Shots : Instrumentation() {
                 val p = Panel(c, a, b, IconButton(c, "", Icons::theme), IconButton(c, "", Icons::log), IconButton(c, "", Icons::overlay), rec)
                 p.setBackgroundColor(Palette.current.bg); a.target = State.hPa / Atmos.HPA_PER_ATM; b.target = ft; b.digits = Math.round(ft / 10) * 10.0
                 fit(p, w, h); save(p, w, h, n) }
-            gauges("day", 1080, 2060, 5432.0, 0)
-            State.theme = ThemeMode.NIGHT; gauges("night", 1080, 2060, 5432.0, 1); State.theme = ThemeMode.DAY
-            gauges("wide", 2060, 1080, 9180.0, 0)
+            gauges("day", 1080, 2060, 1242.0, 0)
+            State.theme = ThemeMode.NIGHT; gauges("night", 1080, 2060, 1242.0, 1); State.theme = ThemeMode.DAY
+            gauges("wide", 2060, 1080, 2480.0, 0)
 
             // An invented mountain drive: climb to a pass, stop, descend.
             val t0 = java.time.Instant.parse("2026-07-18T15:00:00Z").toEpochMilli(); val rnd = java.util.Random(4); var wob = 0.0
