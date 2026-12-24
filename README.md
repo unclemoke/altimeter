@@ -33,6 +33,7 @@ All in `app/src/main/java/org/steamgauge/baro/`:
 - `BaroService.kt`: recording and the floating readout
 - `Logs.kt`, `Zoom.kt`, `LogActivity.kt`: log files, climb rate, the plot
 - `Painter.kt`, `Gauges.kt`: the dials
+- `About.kt`: the info panel and update check
 
 `app/src/androidTest` holds two helpers that run on a phone: `Probe` tries the plot's touch gestures and `Shots` makes the
 pictures above from invented data.

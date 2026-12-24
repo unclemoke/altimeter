@@ -9,8 +9,8 @@ android {
         applicationId = "org.steamgauge.baro"
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         testInstrumentationRunner = "org.steamgauge.baro." + (findProperty("runner") ?: "Probe")
     }
     // The release key lives in signing/, outside anything published.

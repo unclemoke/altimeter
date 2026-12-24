@@ -116,6 +116,10 @@ object Icons {
             stroke(p.mark, r * 0.08f))
         Painter.text(c, "LOG", x, y + r * 0.5f, r * 0.29f, p.dim, 0.05f)
     }
+    fun info(c: Canvas, x: Float, y: Float, r: Float, p: Palette) {
+        c.drawCircle(x, y - r * 0.42f, r * 0.11f, fill(p.mark))
+        c.drawLine(x, y - r * 0.1f, x, y + r * 0.45f, stroke(p.mark, r * 0.17f))
+    }
     fun overlay(c: Canvas, x: Float, y: Float, r: Float, p: Palette) {
         val s = r * 0.5f
         c.drawRoundRect(x - s, y - s * 0.8f, x + s, y + s * 0.8f, s * 0.2f, s * 0.2f, stroke(p.dim, r * 0.07f))
@@ -139,8 +143,8 @@ class RecIcon(c: Context) : View(c) {
 
 /** Two dials over/under or side by side, with buttons tucked into the gaps between the circles. */
 class Panel(c: Context, private val baro: View, private val alt: View, private val theme: View, private val log: View,
-            private val overlay: View, private val rec: View) : ViewGroup(c) {
-    init { listOf(baro, alt, theme, log, overlay, rec).forEach { addView(it) } }
+            private val overlay: View, private val rec: View, private val info: View) : ViewGroup(c) {
+    init { listOf(baro, alt, theme, log, overlay, rec, info).forEach { addView(it) } }
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getSize(h))
     private fun put(v: View, cx: Int, cy: Int, size: Int) {
         val m = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY); v.measure(m, m)
@@ -156,12 +160,14 @@ class Panel(c: Context, private val baro: View, private val alt: View, private v
             put(theme, cx - half + big / 2, cy, big); put(log, cx + half - big / 2, cy, big)
             val y = cy - d + small / 2
             put(overlay, cx - half + small / 2, y, small); put(rec, cx + half - small / 2, y, small)
+            put(info, cx - half + small / 2, cy + d - small / 2, small)
         } else {
             val d = min(h, w / 2); val half = d / 2
             put(baro, cx - half, cy, d); put(alt, cx + half, cy, d)
             put(theme, cx, cy - half + big / 2, big); put(log, cx, cy + half - big / 2, big)
             val y = cy - half + small / 2
             put(overlay, cx - d + small / 2, y, small); put(rec, cx + d - small / 2, y, small)
+            put(info, cx - d + small / 2, cy + half - small / 2, small)
         }
     }
 }

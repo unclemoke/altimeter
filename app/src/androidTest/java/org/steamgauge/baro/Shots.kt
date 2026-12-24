@@ -28,7 +28,7 @@ class Shots : Instrumentation() {
             fun gauges(n: String, w: Int, h: Int, ft: Double, unit: Int) = runOnMainSync {
                 State.baroUnit = unit; State.hPa = Atmos.pressureHpa(ft, State.qnh)
                 val a = BaroGauge(c); val b = AltGauge(c) {}; val rec = RecIcon(c)
-                val p = Panel(c, a, b, IconButton(c, "", Icons::theme), IconButton(c, "", Icons::log), IconButton(c, "", Icons::overlay), rec)
+                val p = Panel(c, a, b, IconButton(c, "", Icons::theme), IconButton(c, "", Icons::log), IconButton(c, "", Icons::overlay), rec, IconButton(c, "", Icons::info))
                 p.setBackgroundColor(Palette.current.bg); a.target = State.hPa / Atmos.HPA_PER_ATM; b.target = ft; b.digits = Math.round(ft / 10) * 10.0
                 fit(p, w, h); save(p, w, h, n) }
             gauges("day", 1080, 2060, 1242.0, 0)
@@ -54,6 +54,8 @@ class Shots : Instrumentation() {
             }
             var d: Dialog? = null; runOnMainSync { State.baroUnit = 0; d = QnhDialog(act).also { it.show() } }; SystemClock.sleep(700)
             runOnMainSync { val v = d!!.window!!.decorView; save(v, v.width, v.height, "qnh"); d!!.dismiss() }
+            var ab: AboutDialog? = null; runOnMainSync { ab = AboutDialog(act).also { it.show() } }; SystemClock.sleep(600)
+            runOnMainSync { val v = ab!!.window!!.decorView; save(v, v.width, v.height, "about"); ab!!.dismiss() }
             out.append("ok")
         } catch (e: Throwable) { out.append(e.stackTraceToString()) }
         finally { log.delete(); c.deleteSharedPreferences("demo") }

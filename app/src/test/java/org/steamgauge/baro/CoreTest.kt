@@ -162,4 +162,9 @@ class CoreTest {
         assertNull(Gps.geoid("\$GPGGA,123519.00,,,,,0,00,99.9,,M,,M,,*47"))
         assertNull(Gps.geoid("\$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A")); assertNull(Gps.geoid(""))
     }
+
+    @Test fun updateFileIsReadAndRubbishIsIgnored() {
+        val r = Updates.parse("""{"code": 4, "name": "1.3"}""")!!; assertEquals(4L, r.code); assertEquals("1.3", r.name)
+        for (s in listOf("", "<html></html>", "{}", """{"code":"x","name":"1"}""")) assertNull(s, Updates.parse(s))
+    }
 }

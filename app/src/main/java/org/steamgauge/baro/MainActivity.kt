@@ -22,6 +22,7 @@ class MainActivity : Activity(), SensorEventListener {
     private var lastNs = 0L
     private var wasNight: Boolean? = null
     private var dialog: QnhDialog? = null
+    private var about: AboutDialog? = null
     private val ui = Handler(Looper.getMainLooper())
     private val refresh: () -> Unit = { update() }
     private val tick = object : Runnable { override fun run() { QnhUpdater.poke(this@MainActivity); update(); ui.postDelayed(this, 10_000) } }
@@ -35,14 +36,16 @@ class MainActivity : Activity(), SensorEventListener {
         val theme = IconButton(this, "Day, night or automatic display", Icons::theme)
         val log = IconButton(this, "Recording and logs", Icons::log)
         val over = IconButton(this, "Shrink to a small floating readout", Icons::overlay)
-        buttons = listOf(theme, log, over)
+        val info = IconButton(this, "About, source code and updates", Icons::info)
+        info.setOnClickListener { about = AboutDialog(this).also { it.show() } }
+        buttons = listOf(theme, log, over, info)
         theme.setOnClickListener {
             State.theme = ThemeMode.entries[(State.theme.ordinal + 1) % 3]
             if (State.theme == ThemeMode.AUTO) { askLocation(); QnhUpdater.poke(this) }
         }
         for (v in listOf(log, rec)) v.setOnClickListener { startActivity(Intent(this, LogActivity::class.java)) }
         over.setOnClickListener { miniaturize() }
-        panel = Panel(this, baro, alt, theme, log, over, rec)
+        panel = Panel(this, baro, alt, theme, log, over, rec, info)
         setContentView(panel)
         Ui.insets(panel)
         if (Pressure.sensor(this) == null) Toast.makeText(this, "This phone has no barometer", Toast.LENGTH_LONG).show()
@@ -83,7 +86,7 @@ class MainActivity : Activity(), SensorEventListener {
         ui.removeCallbacks(tick)
         AltWidget.push(this)
     }
-    override fun onDestroy() { dialog?.dismiss(); super.onDestroy() }
+    override fun onDestroy() { dialog?.dismiss(); about?.dismiss(); super.onDestroy() }
 
     override fun onSensorChanged(e: SensorEvent) {
         val p = e.values[0].toDouble()
