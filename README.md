@@ -8,7 +8,7 @@ phone with a barometer.
 
 <img src="docs/day.webp" width="200" alt="Barometer and altimeter dials"> <img src="docs/night.webp" width="200" alt="The dials in night colors"> <img src="docs/altitude.webp" width="200" alt="Altitude plot"> <img src="docs/climb.webp" width="200" alt="Climb rate plot">
 
-This is a vibe coding project by [Michael Kelzenberg](https://www.kelzenberg.net), created by Claude Opus 5.6. It works
+This is a vibe coding project by [Michael Kelzenberg](http://www.kelzenberg.net), created by Claude Opus 5.6. It works
 on my phone, which is the extent of my ambition. Your mileage may vary.
 
 **Not for flying.** It is not a certified instrument, so don't rely on it for navigation or safety.
