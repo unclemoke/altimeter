@@ -60,7 +60,7 @@ object Metar {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 15000; c.readTimeout = 20000
-            c.setRequestProperty("User-Agent", "baro-altimeter/1.2")
+            c.setRequestProperty("User-Agent", "baro-altimeter/1.3")
             return if (c.responseCode == 200) c.inputStream.bufferedReader().readText() else ""
         } finally { c.disconnect() }
     }

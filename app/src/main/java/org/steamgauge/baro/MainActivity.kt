@@ -16,6 +16,7 @@ class MainActivity : Activity(), SensorEventListener {
     private lateinit var alt: AltGauge
     private lateinit var panel: Panel
     private lateinit var rec: RecIcon
+    private lateinit var info: IconButton
     private lateinit var buttons: List<View>
     private var smooth = 0.0
     private val steady = SteadyDigits()
@@ -36,7 +37,7 @@ class MainActivity : Activity(), SensorEventListener {
         val theme = IconButton(this, "Day, night or automatic display", Icons::theme)
         val log = IconButton(this, "Recording and logs", Icons::log)
         val over = IconButton(this, "Shrink to a small floating readout", Icons::overlay)
-        val info = IconButton(this, "About, source code and updates", Icons::info)
+        info = IconButton(this, "About, source code and updates", Icons::info)
         info.setOnClickListener { about = AboutDialog(this).also { it.show() } }
         buttons = listOf(theme, log, over, info)
         theme.setOnClickListener {
@@ -103,6 +104,7 @@ class MainActivity : Activity(), SensorEventListener {
         if (State.hPa > 0) alt.target = State.altFt
         showDigits()
         rec.visibility = if (State.recording != null) View.VISIBLE else View.INVISIBLE
+        info.visibility = if (State.recording != null) View.INVISIBLE else View.VISIBLE
         if (wasNight != State.night) { wasNight = State.night; Ui.dress(this, panel) }
         baro.invalidate(); alt.invalidate(); buttons.forEach { it.invalidate() }
         dialog?.takeIf { it.isShowing }?.refresh()

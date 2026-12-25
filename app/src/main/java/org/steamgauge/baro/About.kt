@@ -71,7 +71,7 @@ class AboutDialog(private val a: Activity) : Dialog(a) {
         val col = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL; setPadding(m, m, m, m); background = Ui.box(a, pal.face, pal.bezelHi)
             addView(Ui.label(a, "Altimeter ${Updates.installed(a).name}", 22f))
-            addView(Ui.label(a, "By Michael Kelzenberg, created by Claude Opus 5.6. Free, open-source software.\n\nNot for flying: don't rely on it for navigation or safety.", 14f, pal.dim)
+            addView(Ui.label(a, "By Michael Kelzenberg, created by Claude Opus 5.6. Free, open-source software.\n\nNot for navigation or safety.", 14f, pal.dim)
                 .apply { setPadding(0, m / 2, 0, m / 2) })
             addView(Ui.row(a, Ui.button(a, "Website") { open(Updates.SITE) }, Ui.button(a, "Source") { open(Updates.SOURCE) }))
             addView(Ui.row(a, check))

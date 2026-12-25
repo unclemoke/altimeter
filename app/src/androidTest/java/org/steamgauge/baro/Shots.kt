@@ -27,8 +27,9 @@ class Shots : Instrumentation() {
             fun fit(v: View, w: Int, h: Int) { v.measure(View.MeasureSpec.makeMeasureSpec(w, 1 shl 30), View.MeasureSpec.makeMeasureSpec(h, 1 shl 30)); v.layout(0, 0, w, h) }
             fun gauges(n: String, w: Int, h: Int, ft: Double, unit: Int) = runOnMainSync {
                 State.baroUnit = unit; State.hPa = Atmos.pressureHpa(ft, State.qnh)
-                val a = BaroGauge(c); val b = AltGauge(c) {}; val rec = RecIcon(c)
-                val p = Panel(c, a, b, IconButton(c, "", Icons::theme), IconButton(c, "", Icons::log), IconButton(c, "", Icons::overlay), rec, IconButton(c, "", Icons::info))
+                val a = BaroGauge(c); val b = AltGauge(c) {}; val rec = RecIcon(c); val info = IconButton(c, "", Icons::info)
+                (if (n == "night") info else rec).visibility = View.INVISIBLE        // one shows at a time, as in the app
+                val p = Panel(c, a, b, IconButton(c, "", Icons::theme), IconButton(c, "", Icons::log), IconButton(c, "", Icons::overlay), rec, info)
                 p.setBackgroundColor(Palette.current.bg); a.target = State.hPa / Atmos.HPA_PER_ATM; b.target = ft; b.digits = Math.round(ft / 10) * 10.0
                 fit(p, w, h); save(p, w, h, n) }
             gauges("day", 1080, 2060, 1242.0, 0)

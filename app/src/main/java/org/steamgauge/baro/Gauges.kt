@@ -141,7 +141,7 @@ class RecIcon(c: Context) : View(c) {
     }
 }
 
-/** Two dials over/under or side by side, with buttons tucked into the gaps between the circles. */
+/** Two dials over/under or side by side, with buttons tucked into the gaps between the circles. [rec] and [info] share a corner; show one. */
 class Panel(c: Context, private val baro: View, private val alt: View, private val theme: View, private val log: View,
             private val overlay: View, private val rec: View, private val info: View) : ViewGroup(c) {
     init { listOf(baro, alt, theme, log, overlay, rec, info).forEach { addView(it) } }
@@ -160,14 +160,14 @@ class Panel(c: Context, private val baro: View, private val alt: View, private v
             put(theme, cx - half + big / 2, cy, big); put(log, cx + half - big / 2, cy, big)
             val y = cy - d + small / 2
             put(overlay, cx - half + small / 2, y, small); put(rec, cx + half - small / 2, y, small)
-            put(info, cx - half + small / 2, cy + d - small / 2, small)
+            put(info, cx + half - small / 2, y, small)
         } else {
             val d = min(h, w / 2); val half = d / 2
             put(baro, cx - half, cy, d); put(alt, cx + half, cy, d)
             put(theme, cx, cy - half + big / 2, big); put(log, cx, cy + half - big / 2, big)
             val y = cy - half + small / 2
             put(overlay, cx - d + small / 2, y, small); put(rec, cx + d - small / 2, y, small)
-            put(info, cx - d + small / 2, cy + half - small / 2, small)
+            put(info, cx + d - small / 2, y, small)
         }
     }
 }
