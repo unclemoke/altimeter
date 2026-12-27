@@ -2,6 +2,9 @@ package org.steamgauge.baro
 
 import android.content.Context
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.RandomAccessFile
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -105,9 +108,35 @@ object Logs {
     }
 
     fun parse(line: String): LogRow? = try {
-        val p = line.split(',')
+        val p = line.trimStart('\u0000').split(',')
         LogRow(quickTime(p[0]) ?: Instant.parse(p[0]).toEpochMilli(), ZoneOffset.of(p[1]).totalSeconds, p[2].toDouble(), p[3].toDouble())
     } catch (e: Exception) { null }   // header, or a row cut short by a dead battery
+
+    /** Adds a row. With [sync] it waits until everything so far is on the flash, so a sudden restart cannot take it. */
+    fun append(f: File, row: String, sync: Boolean) = FileOutputStream(f, true).use {
+        it.write((row + "\n").toByteArray())
+        if (sync) try { it.fd.sync() } catch (e: IOException) {}       // still written, only not confirmed
+    }
+
+    /** Before adding to a file: cuts off whatever a sudden restart left after the last whole row, and writes the header if there is none. */
+    fun mend(f: File) = RandomAccessFile(f, "rw").use { r ->
+        var end = r.length(); val b = ByteArray(8192)
+        while (end > 0) {
+            val from = max(0L, end - b.size); val n = (end - from).toInt()
+            r.seek(from); r.readFully(b, 0, n)
+            var i = n - 1; while (i >= 0 && b[i] != '\n'.code.toByte()) i--
+            end = from + i + 1
+            if (i >= 0) break
+        }
+        if (end < r.length()) r.setLength(end)
+        if (end == 0L) { r.seek(0); r.write((HEADER + "\n").toByteArray()) }
+    }
+
+    /** A line as it should be exported: without the zero bytes a sudden restart can leave, or null if it is not a whole row. */
+    fun clean(line: String): String? {
+        val s = line.trimStart('\u0000')
+        return if (s == HEADER || s.length == line.length && s.count { it == ',' } == 3 || parse(s) != null) s else null
+    }
 
     fun read(f: File) = f.useLines { s -> s.mapNotNull(::parse).toList() }
 

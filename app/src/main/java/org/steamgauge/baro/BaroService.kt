@@ -61,7 +61,7 @@ class BaroService : Service() {
     }
     private lateinit var streamWake: PowerManager.WakeLock
     private var ticker: Ticker? = null                       // null while streaming means every reading becomes a row
-    private var streamPoke = 0L; private var lastChanged = 0L; private var lastShown = 0L
+    private var streamPoke = 0L; private var lastChanged = 0L; private var lastShown = 0L; private var lastSync = 0L
     private val streamListener = object : SensorEventListener {
         override fun onSensorChanged(e: SensorEvent) {
             if (!logging) return
@@ -136,7 +136,7 @@ class BaroService : Service() {
         val name = State.recording
         if (name != null && !logging) {
             val f = File(Logs.dir(this), name)
-            if (!f.exists()) f.writeText(Logs.HEADER + "\n")
+            Logs.mend(f)
             file = f
             logging = true
             if (State.intervalSec < STREAM_BELOW) startStream() else work.post { sample() }
@@ -150,8 +150,9 @@ class BaroService : Service() {
     private fun row(t: Long, hPa: Double, millis: Boolean = false) {
         State.hPa = hPa
         val qnh = State.qnh
-        file?.appendText(Logs.format(LogRow(t, TimeZone.getDefault().getOffset(t) / 1000, Atmos.altitudeFt(hPa, qnh), qnh), millis) + "\n")
-        val up = SystemClock.elapsedRealtime()               // rows can come 10 times a second; the displays need not
+        val up = SystemClock.elapsedRealtime()               // rows can come 10 times a second; the displays and the flash need not
+        val sync = up - lastSync >= 9_000; if (sync) lastSync = up
+        file?.let { Logs.append(it, Logs.format(LogRow(t, TimeZone.getDefault().getOffset(t) / 1000, Atmos.altitudeFt(hPa, qnh), qnh), millis), sync) }
         if (up - lastShown >= 9_000) { lastShown = up; getSystemService(NotificationManager::class.java).notify(1, notification()); AltWidget.push(this) }
         if (up - lastChanged >= 900) { lastChanged = up; State.changed() }
     }
@@ -201,7 +202,16 @@ class BaroService : Service() {
         private const val STOP_LOG = "org.steamgauge.baro.STOP_LOG"
         private const val STREAM_BELOW = 15
         private const val CHANNEL = "altitude"
-        /** Call after changing State.recording or State.overlay, from a visible screen. */
+        /** Call after changing State.recording or State.overlay, from a visible screen or [Resume]. */
         fun sync(c: Context) { c.startForegroundService(Intent(c, BaroService::class.java)) }
+    }
+}
+
+/** Carries on with an unfinished recording after the phone restarts or the app is updated. */
+class Resume : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action != Intent.ACTION_BOOT_COMPLETED && i.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        State.init(c)
+        if (State.recording != null) BaroService.sync(c)
     }
 }

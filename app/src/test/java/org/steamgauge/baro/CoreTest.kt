@@ -157,6 +157,25 @@ class CoreTest {
         for (s in listOf("", "utc_time", "2027-02-29T00:00:00Z", "2027-00-10T00:00:00Z", "2027-01-00T00:00:00Z", "2027-01-01T24:00:00Z", "2027-01-0xT00:00:00Z", "2027-01-01T00:00:00")) assertNull(s, Logs.quickTime(s))
     }
 
+    private val rowA = "2027-01-01T10:00:00Z,-08:00,100.0,29.92"; private val rowB = "2027-01-01T10:03:00Z,-08:00,101.0,29.92"
+    @Test fun damagedRowsAreCleanedForExport() {
+        val gap = "\u0000".repeat(41)
+        for (s in listOf(Logs.HEADER, rowA)) assertEquals(s, Logs.clean(s))
+        assertEquals(rowB, Logs.clean(gap + rowB)); assertEquals(101.0, Logs.parse(gap + rowB)!!.altFt, 0.0)
+        for (s in listOf("", gap, rowA.take(30), rowA.take(30) + rowB, gap + rowB.take(20))) assertNull(s, Logs.clean(s))
+    }
+    @Test fun recordingContinuesCleanlyAfterASuddenRestart() {
+        val f = java.io.File.createTempFile("log", ".csv"); val whole = Logs.HEADER + "\n" + rowA + "\n"
+        try {
+            for (tail in listOf("", "\u0000".repeat(41), "\u0000".repeat(20000), rowB.take(25))) {
+                f.writeText(whole + tail); Logs.mend(f); Logs.append(f, rowB, true)
+                assertEquals(whole + rowB + "\n", f.readText())
+            }
+            for (s in listOf("", "\u0000".repeat(30), "utc_ti")) { f.writeText(s); Logs.mend(f); assertEquals(Logs.HEADER + "\n", f.readText()) }
+            f.delete(); Logs.mend(f); assertEquals(Logs.HEADER + "\n", f.readText())
+        } finally { f.delete() }
+    }
+
     @Test fun geoidHeightComesFromGgaSentencesWithAFix() {
         assertEquals(-33.9, Gps.geoid("\$GNGGA,123519.00,4807.038,N,01131.000,E,1,08,0.9,545.4,M,-33.9,M,,*47\r\n")!!, 1e-9)
         assertNull(Gps.geoid("\$GPGGA,123519.00,,,,,0,00,99.9,,M,,M,,*47"))

@@ -349,7 +349,10 @@ class LogActivity : Activity() {
     }
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         val uri = data?.data ?: return; val f = pending ?: return
-        val ok = try { contentResolver.openOutputStream(uri, "wt")!!.use { o -> f.inputStream().use { it.copyTo(o) } }; true } catch (e: Exception) { false }
+        val ok = try { contentResolver.openOutputStream(uri, "wt")!!.use { o ->
+            if (f == Logs.driftFile(this)) f.inputStream().use { it.copyTo(o) }
+            else o.bufferedWriter().let { w -> f.forEachLine { l -> Logs.clean(l)?.let { w.write(it); w.write("\n") } }; w.flush() }
+        }; true } catch (e: Exception) { false }
         Toast.makeText(this, if (ok) "Exported" else "Export failed", Toast.LENGTH_SHORT).show()
     }
 }
